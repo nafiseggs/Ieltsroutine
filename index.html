@@ -650,4 +650,54 @@
 
         box.appendChild(text);
         box.appendChild(cb);
-    
+        checks.appendChild(box);
+      });
+
+      const note = document.createElement("input");
+      note.type = "text";
+      note.className = "note";
+      note.placeholder = "Notes";
+      note.value = day.notes || "";
+      note.addEventListener("input", () => {
+        day.notes = note.value;
+        saveState();
+      });
+
+      wrap.appendChild(top);
+      wrap.appendChild(checks);
+      wrap.appendChild(note);
+
+      mobileList.appendChild(wrap);
+    });
+  }
+
+  // -------- Events --------
+  btnTheme.addEventListener("click", toggleTheme);
+
+  todaySelect.addEventListener("change", () => {
+    state.todayIndex = clamp(parseInt(todaySelect.value, 10) || 1, 1, 30);
+    saveState();
+    updateStats();
+  });
+
+  btnReset.addEventListener("click", () => {
+    const ok = confirm("Reset everything? This wipes all checkmarks + notes.");
+    if(!ok) return;
+    state = defaultState();
+    saveState();
+    populateTodaySelect();
+    renderChecklist();
+    updateStats();
+  });
+
+  // -------- Init --------
+  let state = loadState();
+  loadTheme();
+  populateTodaySelect();
+  renderChecklist();
+  updateStats();
+  resizeConfetti();
+})();
+</script>
+</body>
+</html>
