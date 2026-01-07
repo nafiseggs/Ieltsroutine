@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IELTS 30-Day Tracker</title>
+
+  <style>
+    :root{
+      --bg0:#070A13;
+      --bg1:#0B1022;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.04);
+      --border: rgba(255,255,255,.10);
+      --border2: rgba(255,255,255,.14);
+      --text:#EAF0FF;
+      --muted:#AAB4D6;
+
+      --accent:#8B5CF6;
+      --accent2:#22C55E;
+      --accent3:#38BDF8;
+      --danger:#EF4444;
+
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --r2: 24px;
+      --pad2: 18px;
+    }
+
+    html[data-theme="light"]{
+      --bg0:#F6F8FF;
+      --bg1:#EEF2FF;
+      --card: rgba(255,255,255,.72);
+      --card2: rgba(255,255,255,.55);
+      --border: rgba(15,23,42,.10);
+      --border2: rgba(15,23,42,.16);
+      --text:#0B1022;
+      --muted:#3B486D;
+      --shadow: 0 18px 60px rgba(15,23,42,.14);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 900px at 15% -10%, rgba(139,92,246,.30), transparent 55%),
+        radial-gradient(900px 650px at 95% 10%, rgba(34,197,94,.14), transparent 55%),
+        radial-gradient(1000px 700px at 60% 115%, rgba(56,189,248,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* subtle noise */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay;
+      opacity:.18;
+    }
+    html[data-theme="light"] body::before{ opacity:.10; }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:5;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--bg0) 86%, transparent),
+        color-mix(in srgb, var(--bg0) 30%, transparent)
+      );
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+    .head-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 18px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(18px, 2.5vw, 28px);
+      letter-spacing:.2px;
+      line-height:1.05;
+    }
+
+    .right-controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    button, select{
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 70%, transparent);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.15px;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover, select:hover{
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      border-color: var(--border2);
+    }
+    button:active{ transform: translateY(1px); }
+
+    .danger{
+      border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+    }
+    .danger:hover{
+      border-color: color-mix(in srgb, var(--danger) 75%, transparent);
+      background: color-mix(in srgb, var(--danger) 16%, transparent);
+    }
+    .primary{
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .primary:hover{
+      border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    select{
+      font-weight:850;
+      padding-right: 34px;
+      appearance:none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) 55%,
+        calc(100% - 12px) 55%;
+      background-size:6px 6px, 6px 6px;
+      background-repeat:no-repeat;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border:1px solid var(--border);
+      border-radius: var(--r2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .inner{ padding: var(--pad2); }
+
+    /* stats */
+    .stats{
+      display:grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 850px){
+      .stats{ grid-template-columns: 1fr; }
+      .right-controls{ justify-content:flex-start; }
+    }
+    .stat{
+      border:1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      border-radius: 18px;
+      padding:14px;
+      background: color-mix(in srgb, var(--bg1) 40%, transparent);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      min-height:86px;
+    }
+    html[data-theme="light"] .stat{ background: rgba(255,255,255,.55); }
+    .k{ font-size:12px; color: color-mix(in srgb, var(--muted) 88%, transparent); margin-bottom:6px; }
+    .v{ font-size:22px; font-weight:950; letter-spacing:.2px; }
+    .tiny{ font-size:12px; color: color-mix(in srgb, var(--muted) 80%, transparent); }
+
+    .ring{
+      width:60px; height:60px;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.25));
+    }
+    html[data-theme="light"] .ring{ filter: drop-shadow(0 10px 16px rgba(15,23,42,.10)); }
+    .ring text{ font-size:10px; font-weight:950; fill: var(--text); }
+
+    /* checklist */
+    .section-title{
+      margin:0 0 10px;
+      font-size:13px;
+      letter-spacing:.2px;
+      color: color-mix(in srgb, var(--text) 92%, var(--muted));
+      font-weight:900;
+    }
+
+    .mobileList{ display:block; }
+    .daycard{
+      border-top:1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      padding:14px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .daycard:first-child{ border-top:none; }
+
+    .daytop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .dayleft{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:950;
+      letter-spacing:.15px;
+    }
+    .tag{
+      font-size:11px;
+      color: #0b1022;
+      background: linear-gradient(135deg, rgba(56,189,248,.95), rgba(139,92,246,.95));
+      padding:4px 8px;
+      border-radius:999px;
+      font-weight:950;
+      letter-spacing:.2px;
+      white-space:nowrap;
+    }
+    .tag.mock{
+      background: linear-gradient(135deg, rgba(34,197,94,.92), rgba(139,92,246,.92));
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background: color-mix(in srgb, var(--card) 70%, transparent);
+      font-size:12px;
+      color:var(--muted);
+      width:fit-content;
+      white-space:nowrap;
+    }
+
+    .checks{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 520px){
+      .checks{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .check{
+      border:1px solid color-mix(in srgb, var(--border) 90%, transparent);
+      background: color-mix(in srgb, var(--card) 60%, transparent);
+      border-radius:16px;
+      padding:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .check span{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:850;
+    }
+    input[type="checkbox"]{
+      width:18px; height:18px;
+      accent-color: var(--accent2);
+      cursor:pointer;
+    }
+
+    .note{
+      width:100%;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 70%, transparent);
+      color:var(--text);
+      border-radius: 14px;
+      padding:10px 10px;
+      outline:none;
+    }
+    .note::placeholder{ color: color-mix(in srgb, var(--muted) 70%, transparent); }
+    .note:focus{
+      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    /* Confetti canvas overlay */
+    #confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:9999;
+    }
+  </style>
+</head>
+
+<body>
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="head-inner">
+    <h1>IELTS 30-Day Tracker</h1>
+
+    <div class="right-controls">
+      <select id="todaySelect" title="Set current day"></select>
+      <button id="btnTheme" class="primary" title="Toggle theme">Theme: Dark</button>
+      <button class="danger" id="btnReset" title="Reset everything">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <div class="inner">
+      <div class="stats">
+        <div class="stat">
+          <div>
+            <div class="k">Overall</div>
+            <div class="v" id="overallPct">0%</div>
+            <div class="tiny" id="boxesChecked">0 / 180</div>
+          </div>
+          <svg class="ring" viewBox="0 0 42 42" aria-label="overall progress ring">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8B5CF6"/>
+                <stop offset="55%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#22C55E"/>
+              </linearGradient>
+            </defs>
+            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"></circle>
+            <circle id="ringProg" cx="21" cy="21" r="15.9155" fill="none" stroke="url(#g)" stroke-width="4"
+                    stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
+            <text x="21" y="23" text-anchor="middle" id="ringText">0%</text>
+          </svg>
+        </div>
+
+        <div class="stat">
+          <div>
+            <div class="k">Full days</div>
+            <div class="v" id="daysFull">0 / 30</div>
+            <div class="tiny">6/6 tasks</div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div>
+            <div class="k">Streak</div>
+            <div class="v" id="streak">0 days</div>
+            <div class="tiny">consecutive full days</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="inner">
+      <div class="section-title">Checklist</div>
+      <div class="mobileList" id="mobileList"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "ielts30_tracker_simple_v1";
+  const THEME_KEY = "ielts30_theme_simple_v1";
+
+  const TASKS = [
+    { key: "listening", label: "Listening" },
+    { key: "reading",   label: "Reading" },
+    { key: "writing",   label: "Writing" },
+    { key: "speaking",  label: "Speaking" },
+    { key: "vocab",     label: "Vocab" },
+    { key: "media",     label: "Media" },
+  ];
+
+  const mobileList = document.getElementById("mobileList");
+  const overallPctEl = document.getElementById("overallPct");
+  const boxesCheckedEl = document.getElementById("boxesChecked");
+  const daysFullEl = document.getElementById("daysFull");
+  const streakEl = document.getElementById("streak");
+  const ringProg = document.getElementById("ringProg");
+  const ringText = document.getElementById("ringText");
+
+  const btnReset = document.getElementById("btnReset");
+  const btnTheme = document.getElementById("btnTheme");
+  const todaySelect = document.getElementById("todaySelect");
+
+  // -------- State --------
+  function defaultState(){
+    const days = [];
+    for(let i=1;i<=30;i++){
+      const isMock = (i % 7 === 0) || (i === 30);
+      const label = (i===30) ? "Day 30" : `Day ${i}`;
+      const day = { label, notes:"", isMock };
+      TASKS.forEach(t => day[t.key] = false);
+      days.push(day);
+    }
+    return { days, todayIndex: 1 };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if(!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 30) return defaultState();
+
+      parsed.days.forEach((d, i) => {
+        if(typeof d.label !== "string") d.label = `Day ${i+1}`;
+        if(typeof d.notes !== "string") d.notes = "";
+        if(typeof d.isMock !== "boolean") d.isMock = ((i+1) % 7 === 0) || ((i+1) === 30);
+        TASKS.forEach(t => d[t.key] = !!d[t.key]);
+      });
+
+      if(typeof parsed.todayIndex !== "number") parsed.todayIndex = 1;
+      parsed.todayIndex = clamp(Math.round(parsed.todayIndex), 1, 30);
+      return parsed;
+    }catch(e){
+      return defaultState();
+    }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+  function dayCompletion(day){
+    const total = TASKS.length;
+    let done = 0;
+    TASKS.forEach(t => { if(day[t.key]) done++; });
+    return { done, total, pct: Math.round((done/total)*100) };
+  }
+
+  // -------- Theme --------
+  function loadTheme(){
+    const saved = localStorage.getItem(THEME_KEY);
+    const theme = (saved === "light" || saved === "dark") ? saved : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    btnTheme.textContent = `Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)}`;
+  }
+  function toggleTheme(){
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+    btnTheme.textContent = `Theme: ${next.charAt(0).toUpperCase() + next.slice(1)}`;
+  }
+
+  // -------- Confetti --------
+  const confettiCanvas = document.getElementById("confetti");
+  const ctx = confettiCanvas.getContext("2d", { alpha: true });
+  let confettiParticles = [];
+  let confettiRunning = false;
+  let confettiStopAt = 0;
+
+  function resizeConfetti(){
+    confettiCanvas.width = window.innerWidth * devicePixelRatio;
+    confettiCanvas.height = window.innerHeight * devicePixelRatio;
+    confettiCanvas.style.width = window.innerWidth + "px";
+    confettiCanvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  window.addEventListener("resize", resizeConfetti);
+
+  function burstConfetti(){
+    resizeConfetti();
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+
+    const count = 160;
+    const colors = ["#8B5CF6","#22C55E","#38BDF8","#F59E0B","#EF4444","#EC4899"];
+    const originX = W * (0.25 + Math.random()*0.5);
+    const originY = H * 0.18;
+
+    for(let i=0;i<count;i++){
+      confettiParticles.push({
+        x: originX,
+        y: originY,
+        vx: (Math.random()*2 - 1) * (3 + Math.random()*3),
+        vy: - (6 + Math.random()*8),
+        g: 0.22 + Math.random()*0.12,
+        w: 6 + Math.random()*8,
+        h: 8 + Math.random()*10,
+        rot: Math.random()*Math.PI,
+        vr: (Math.random()*2 - 1) * 0.18,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        life: 0,
+        maxLife: 170 + Math.random()*60
+      });
+    }
+
+    confettiRunning = true;
+    confettiStopAt = performance.now() + 1900;
+    requestAnimationFrame(tickConfetti);
+  }
+
+  function tickConfetti(){
+    if(!confettiRunning) return;
+
+    ctx.clearRect(0,0, window.innerWidth, window.innerHeight);
+
+    for(const p of confettiParticles){
+      p.life++;
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+
+      const alpha = 1 - (p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    }
+
+    confettiParticles = confettiParticles.filter(p => p.life < p.maxLife && p.y < window.innerHeight + 60);
+
+    if(performance.now() > confettiStopAt && confettiParticles.length === 0){
+      confettiRunning = false;
+      ctx.clearRect(0,0, window.innerWidth, window.innerHeight);
+      return;
+    }
+    requestAnimationFrame(tickConfetti);
+  }
+
+  function setRing(pct){
+    const clamped = clamp(pct,0,100);
+    ringProg.setAttribute("stroke-dasharray", `${clamped} ${100-clamped}`);
+    ringText.textContent = clamped + "%";
+  }
+
+  function populateTodaySelect(){
+    todaySelect.innerHTML = "";
+    for(let i=1;i<=30;i++){
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `Today: Day ${i}`;
+      todaySelect.appendChild(opt);
+    }
+    todaySelect.value = String(state.todayIndex);
+  }
+
+  function updateStats(){
+    const totalBoxes = state.days.length * TASKS.length; // 180
+    let checked = 0;
+    let fullDays = 0;
+
+    state.days.forEach(d => {
+      const c = dayCompletion(d);
+      checked += c.done;
+      if(c.done === c.total) fullDays++;
+    });
+
+    const overallPct = Math.round((checked/totalBoxes)*100);
+
+    overallPctEl.textContent = overallPct + "%";
+    boxesCheckedEl.textContent = `${checked} / ${totalBoxes}`;
+    daysFullEl.textContent = `${fullDays} / 30`;
+    setRing(overallPct);
+
+    // streak (full days ending at todayIndex)
+    const today = clamp(state.todayIndex, 1, 30);
+    let streak = 0;
+    for(let i=today; i>=1; i--){
+      const c = dayCompletion(state.days[i-1]);
+      if(c.done === c.total) streak++;
+      else break;
+    }
+    streakEl.textContent = streak + (streak === 1 ? " day" : " days");
+  }
+
+  function renderChecklist(){
+    mobileList.innerHTML = "";
+
+    state.days.forEach((day, idx) => {
+      const c = dayCompletion(day);
+
+      const wrap = document.createElement("div");
+      wrap.className = "daycard";
+
+      const top = document.createElement("div");
+      top.className = "daytop";
+
+      const left = document.createElement("div");
+      left.className = "dayleft";
+
+      const tag = document.createElement("span");
+      tag.className = day.isMock ? "tag mock" : "tag";
+      tag.textContent = day.isMock ? "Mock" : "Daily";
+
+      const title = document.createElement("span");
+      title.textContent = day.label;
+
+      left.appendChild(tag);
+      left.appendChild(title);
+
+      const right = document.createElement("div");
+      right.className = "pill";
+      right.innerHTML = `<strong>Day:</strong> <span>${c.pct}%</span>`;
+
+      top.appendChild(left);
+      top.appendChild(right);
+
+      const checks = document.createElement("div");
+      checks.className = "checks";
+
+      TASKS.forEach(t => {
+        const box = document.createElement("label");
+        box.className = "check";
+
+        const text = document.createElement("span");
+        text.textContent = t.label;
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!day[t.key];
+
+        cb.addEventListener("change", () => {
+          const prevPct = dayCompletion(day).pct;
+          day[t.key] = cb.checked;
+          const nextPct = dayCompletion(day).pct;
+
+          saveState();
+          updateStats();
+          right.innerHTML = `<strong>Day:</strong> <span>${nextPct}%</span>`;
+
+          if(prevPct < 100 && nextPct === 100) burstConfetti();
+        });
+
+        box.appendChild(text);
+        box.appendChild(cb);
+    
